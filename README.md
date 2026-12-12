@@ -8,7 +8,7 @@ It is deliberately **public** so that public org repos (e.g. [`assay-harness`](h
 
 ### `shared-secrets-scan.yml` — gitleaks secrets scan
 
-Platform- and arch-aware, version-pinned `gitleaks detect` (Linux or macOS on arm64 or x64). The single source of truth for the org secrets-scan gate; runs with `permissions: contents: read` only (no secrets, fork-PR safe).
+Platform- and arch-aware, version- and SHA-256-pinned `gitleaks detect` (Linux or macOS on arm64 or x64). The single source of truth for the org secrets-scan gate; runs with `permissions: contents: read` only (no secrets, fork-PR safe).
 
 Consume it with a **40-char commit SHA pin** (never a branch or mutable tag):
 
@@ -17,11 +17,17 @@ jobs:
   secrets-scan:
     uses: agentsia-uk/ci-shared/.github/workflows/shared-secrets-scan.yml@<40-char-sha>
     with:
-      gitleaks-version: "8.21.2"      # MUST equal Modelsmith config/cross-repo-release-contract.json :: qualityBaseline.secretsScan.version
+      gitleaks-version: "8.30.1"      # MUST equal Modelsmith config/cross-repo-release-contract.json :: qualityBaseline.secretsScan.version
       runs-on: '["ubuntu-latest"]'    # JSON array; override for self-hosted/ARC pools
     permissions:
       contents: read
 ```
+
+The installer verifies the tarball before extracting the binary, regardless of
+which download route succeeds. It rejects versions without a pinned digest.
+When adding a release, check each of its four tarballs against the upstream
+checksum manifest and record the digests alongside the version change.
+The existing explicit 8.21.2 pin remains supported.
 
 ### `pr-label-policy.yml` — mutually exclusive strategy attribution
 
