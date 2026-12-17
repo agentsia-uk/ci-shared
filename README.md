@@ -38,13 +38,9 @@ also rejects retired, case-variant, or otherwise pillar-like labels so one PR
 cannot be attributed to two pillars. The workflow checks out no contributor
 code and needs only `contents: read` plus `pull-requests: read`.
 
-The organisation ruleset should require the SHA-pinned
-`org-required-pr-label-policy.yml` workflow on the
-default branch of every repository. That makes the policy fail closed for
-current and future repositories without copying a caller into each one.
-Repository-local SHA-pinned callers and required-status rules remain the
-compatible fallback where an organisation required-workflow rule is not
-available.
+Each repository that uses this policy calls it from a SHA-pinned workflow of its
+own. Make the check required through that repository's rules if it should block
+merges.
 
 Reusable callers may pass `runs-on` as a JSON array or runner-group object. It
 defaults to `["ubuntu-latest"]`, preserving GitHub-hosted execution unless a
@@ -61,21 +57,6 @@ jobs:
       pull-requests: read
 ```
 
-For the organisation-required workflow path, authors can make the strategy
-choice before the PR opens by including two explicit body fields:
-
-```markdown
-Pillar: P4
-Change type: enhancement
-```
-
-That workflow's `pull_request_target` job reads only GitHub's PR metadata, never checks out
-contributor code, provisions the complete 12-label canonical catalogue when a
-new repository receives its first PR, and applies the declared pair before the
-read-only validation job runs. The catalogue reconciliation is idempotent, so
-deleted canonical labels are restored on later PR events. Existing labels and
-body declarations must agree; conflicts fail closed.
-
 ## Rules
 
 1. **SHA-pin every consumer** (council S2). Bumping a workflow is a deliberate re-pin in each consumer, never a silent mutable-ref drift.
@@ -88,7 +69,6 @@ body declarations must agree; conflicts fail closed.
 - `agentsia-uk/Modelsmith` (private)
 - `agentsia-uk/agentsia-web` (private)
 - `agentsia-uk/assay-harness` (public)
-- every other current and future `agentsia-uk` repository through the organisation PR-label bootstrap/audit
 
 Licensed under Apache-2.0.
 
